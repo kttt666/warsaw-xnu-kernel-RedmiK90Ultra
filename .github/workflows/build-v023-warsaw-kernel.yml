@@ -6,7 +6,7 @@ on:
       upstream_ref:
         description: 'iola1999/hackios-xnu-kernel commit or branch'
         required: false
-        default: '31a1f16f8fb37a3a702555e10c7fcdd8c7349dec'
+        default: 'aec1d45db8bb36ff07366f15b761e749cb42b3b0'
       machine:
         description: 'MACHINE (BCM2837)'
         required: false
@@ -50,7 +50,7 @@ jobs:
 
       - name: Clone upstream hackios-xnu-kernel and apply warsaw memory fixes
         env:
-          UPSTREAM_REF: ${{ inputs.upstream_ref || '31a1f16f8fb37a3a702555e10c7fcdd8c7349dec' }}
+          UPSTREAM_REF: ${{ inputs.upstream_ref || 'aec1d45db8bb36ff07366f15b761e749cb42b3b0' }}
         run: |
           set -euo pipefail
           git init -q /tmp/k
@@ -73,7 +73,7 @@ jobs:
           '
 
           # Apply AnnibaleGPU + MiniIOSurface cross-client OOM eviction patches
-          python3 "$GITHUB_WORKSPACE/patches/v023-warsaw/apply-warsaw-gpu-oom.py" /tmp/k
+          python3 "$GITHUB_WORKSPACE/patches/v023-warsaw/apply-warsaw-gpu-oom-v2.py" /tmp/k
 
       - name: Fetch xnu-12377.121.6 and apply all patches
         run: |

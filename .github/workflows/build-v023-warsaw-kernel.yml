@@ -72,8 +72,10 @@ jobs:
           print("series tail:", lines[-3:])
           '
 
-          # Apply AnnibaleGPU + MiniIOSurface cross-client OOM eviction patches
-          python3 "$GITHUB_WORKSPACE/patches/v023-warsaw/apply-warsaw-gpu-oom-v2.py" /tmp/k
+          # GPU/Surface OOM eviction: upstream k90-port >= aec1d45d has it natively
+          # (reclaimSpace() drops every client's fKept[]; MiniIOSurfaceClearKept LRU).
+          # Our v1/v2 patches now collide (gGPUClients redefinition) -> not applied.
+          echo "overlay: GPU/Surface OOM patch skipped (absorbed upstream)"
 
       - name: Fetch xnu-12377.121.6 and apply all patches
         run: |
@@ -82,7 +84,8 @@ jobs:
           bash xnu26/apply.sh
           D=/tmp/k/xnu-src/xnu-12377.121.6
           grep -n "warsaw: GPU BOs" "$D/osfmk/vm/vm_kern.c"
-          grep -n "AnnibaleGPUEvictKept" "$D/iokit/Kernel/AnnibaleGPUMemory.inc" "$D/iokit/Kernel/MiniIOSurface.cpp"
+          grep -n "reclaimSpace" "$D/iokit/Kernel/AnnibaleGPUMemory.inc"
+          grep -n "MiniIOSurfaceClearKept" "$D/iokit/Kernel/MiniIOSurface.cpp"
 
       - name: Dependencies stage1 + availability.pl
         run: |
@@ -138,7 +141,7 @@ jobs:
           [ -n "$K" ] || { echo "::error::missing mach.development.bcm2837"; exit 1; }
           ls -la "$K"
           shasum -a 256 "$K"
-          strings -a "$K" | grep 'reclaimed %llu MB from kept pools'
+          strings -a "$K" | grep 'gave back %llu MB kept for reuse'
           echo "ath12k strings: $(strings -a "$K" | grep -c 'ath12k' || true)"
 
       - uses: actions/upload-artifact@v4

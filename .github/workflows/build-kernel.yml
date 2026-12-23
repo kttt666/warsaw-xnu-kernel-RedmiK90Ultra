@@ -53,7 +53,7 @@ jobs:
     # macos-15 = Xcode 16。macos-14 只有 Xcode 15.4，它的 MacOSX SDK 没有
     # usr/local/libexec/availability.pl，而 bsd/sys/Makefile 要用它生成 _symbol_aliasing.h。
     # （这两条是从 kusesad-1122/hackios-dodge 实测过的工作流里学到的，不是猜的。）
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 150
 
     steps:
